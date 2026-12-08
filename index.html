@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D UI Neumorphism Identity Lock - AhadProCoder</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #07090e; }
+    .ahad-watermark {
+      position: fixed; bottom: 16px; right: 20px; z-index: 999;
+      font-family: 'Segoe UI', sans-serif; font-size: 12px; letter-spacing: 1.5px;
+      color: rgba(255,255,255,0.75); background: rgba(15,23,42,0.75);
+      padding: 6px 12px; border-radius: 999px; backdrop-filter: blur(8px);
+    }
+
+    .stage {
+      width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+      background: #e9eef5;
+      font-family: 'Segoe UI', system-ui, sans-serif; padding: 28px; position: relative;
+    }
+    .neu-card {
+      width: 960px; height: 610px; border-radius: 36px; background: #e9eef5;
+      box-shadow: 24px 24px 54px #c5cedc, -24px -24px 54px #ffffff;
+      display: grid; grid-template-columns: 0.92fr 1.25fr; padding: 34px; gap: 34px;
+    }
+    .lock-bay {
+      border-radius: 28px; background: #e9eef5;
+      box-shadow: inset 12px 12px 24px #cbd3e0, inset -12px -12px 24px #ffffff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;
+    }
+    .lock-body {
+      width: 162px; height: 138px; border-radius: 32px; background: linear-gradient(145deg, #f5f8fc, #dce3ee);
+      box-shadow: 16px 16px 32px #c4cddb, -14px -14px 28px #ffffff;
+      display: flex; align-items: center; justify-content: center; position: relative; z-index: 2;
+    }
+    .lock-shackle {
+      width: 98px; height: 86px; border: 18px solid #dce3ee; border-bottom: 0;
+      border-radius: 52px 52px 0 0; margin-bottom: -18px; z-index: 1;
+      box-shadow: inset 4px 4px 10px #c0c9d8, -4px -4px 10px #ffffff;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: left bottom;
+    }
+    .lock-shackle.open { transform: translateY(-30px) rotate(-18deg); border-color: #cbd5e1; }
+    .lock-led {
+      position: absolute; top: 20px; right: 20px; width: 11px; height: 11px; border-radius: 50%;
+      background: #00f0ff; box-shadow: 0 0 12px #00f0ff; transition: all 0.4s;
+    }
+    .lock-led.green { background: #10b981; box-shadow: 0 0 18px #10b981; }
+    .keyhole {
+      width: 26px; height: 38px; background: #1e293b; border-radius: 13px 13px 6px 6px;
+      box-shadow: inset 2px 2px 6px #000; position: relative;
+    }
+    .sec-left {
+      position: absolute; bottom: 20px; left: 22px; font-size: 11px; letter-spacing: 1.6px;
+      color: #94a3b8; font-weight: 700;
+    }
+    .prot-badge {
+      position: absolute; bottom: 20px; right: 22px; font-size: 12px; color: #64748b;
+      display: flex; align-items: center; gap: 6px; font-weight: 600;
+    }
+    .prot-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .otp-side { display: flex; flex-direction: column; justify-content: center; padding-right: 14px; }
+    .auth-kicker { font-size: 12px; letter-spacing: 2.8px; color: #00f0ff; font-weight: 700; text-transform: uppercase; }
+    .auth-title { font-size: 42px; font-weight: 800; color: #1e293b; line-height: 1.12; margin: 10px 0 12px; }
+    .auth-sub { font-size: 15px; color: #64748b; line-height: 1.48; margin-bottom: 28px; }
+    .otp-row { display: flex; gap: 13px; margin-bottom: 28px; }
+    .otp-box {
+      width: 64px; height: 74px; border-radius: 16px; background: #e9eef5;
+      box-shadow: inset 6px 6px 12px #c7d0de, inset -6px -6px 12px #ffffff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 800; color: #0f172a; transition: all 0.25s;
+    }
+    .otp-box.active { box-shadow: inset 4px 4px 8px #c7d0de, inset -4px -4px 8px #ffffff, 0 0 0 2.5px #00f0ff; }
+    .otp-box.filled { color: #00f0ff; }
+    .verify-btn {
+      padding: 18px 26px; border-radius: 999px; border: none; background: #eef3fa;
+      box-shadow: 9px 9px 18px #c6cfdd, -9px -9px 18px #ffffff;
+      font-size: 15px; font-weight: 800; letter-spacing: 1.6px; color: #00f0ff;
+      cursor: pointer; transition: all 0.3s;
+    }
+    .verify-btn.verified {
+      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      box-shadow: 0 10px 26px rgba(16, 185, 129, 0.4);
+    }
+    .otp-foot {
+      margin-top: 22px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: #94a3b8; font-weight: 600;
+    }
+    .otp-foot strong { color: #00f0ff; letter-spacing: 1px; }
+    
+  </style>
+</head>
+<body>
+
+    <div class="stage">
+      <div class="neu-card">
+        <div class="lock-bay">
+          <div class="lock-shackle" id="shackle"></div>
+          <div class="lock-body">
+            <div class="lock-led" id="lockLed"></div>
+            <div class="keyhole"></div>
+          </div>
+          <div class="sec-left">SECURE ACCESS</div>
+          <div class="prot-badge"><span class="prot-dot"></span> <span id="lockLabel">System Protected</span></div>
+        </div>
+        <div class="otp-side">
+          <div class="auth-kicker">AUTHENTICATION</div>
+          <div class="auth-title">Verify Your Identity</div>
+          <div class="auth-sub">Enter the six-digit verification code to unlock protected access to your account.</div>
+          <div class="otp-row" id="otpRow">
+            <div class="otp-box" id="d0"></div>
+            <div class="otp-box" id="d1"></div>
+            <div class="otp-box" id="d2"></div>
+            <div class="otp-box" id="d3"></div>
+            <div class="otp-box" id="d4"></div>
+            <div class="otp-box" id="d5"></div>
+          </div>
+          <button class="verify-btn" id="verifyBtn" onclick="unlockNow()">VERIFY ACCESS</button>
+          <div class="otp-foot">
+            <span>Protected by hardware verification &bull; Expires in 02:00</span>
+            <strong>RESEND CODE</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  <div class="ahad-watermark">Built by @AhadProCoder • Learn. Code. Build.</div>
+  <script>
+
+    function unlockNow() {
+      document.getElementById('shackle').classList.add('open');
+      document.getElementById('lockLed').classList.add('green');
+      document.getElementById('lockLabel').textContent = 'Access Granted';
+      const b = document.getElementById('verifyBtn');
+      b.classList.add('verified'); b.textContent = 'IDENTITY VERIFIED ✓';
+    }
+    const digits = ['4','8','2','9','1','6'];
+    window.__demoDriver = function(tSec) {
+      let cx = 560, cy = 620, click = false;
+      const boxes = digits.map((_, i) => document.getElementById('d' + i));
+      boxes.forEach(b => { b.classList.remove('active', 'filled'); b.textContent = ''; });
+
+      const count = Math.min(6, Math.max(0, Math.floor((tSec - 1.2) / 1.3)));
+      for (let i = 0; i < count; i++) {
+        boxes[i].textContent = digits[i];
+        boxes[i].classList.add('filled');
+      }
+      if (count < 6 && tSec >= 1.0) {
+        boxes[count].classList.add('active');
+        cx = 524 + count * 77;
+        cy = 638;
+        click = ((tSec - 1.2) % 1.3) < 0.2;
+      } else if (tSec < 10.6) {
+        const p = Math.min(1, (tSec - 9.0) / 1.2);
+        cx = 905 + (720 - 905) * p;
+        cy = 638 + (740 - 638) * p;
+      } else {
+        cx = 720; cy = 740;
+        click = Math.abs(tSec - 10.7) < 0.2;
+        if (tSec > 10.7) unlockNow();
+      }
+      return { cx, cy, click, scrollProgress: Math.min(1, tSec / 13.0) };
+    };
+    
+
+    // Standalone Interactive + Auto-Showcase Controller
+    (function() {
+      let autoPlay = true;
+      let startTs = performance.now();
+
+      // Ensure inputs are editable when user interacts manually
+      document.querySelectorAll('input[readonly]').forEach(inp => {
+        inp.addEventListener('focus', () => inp.removeAttribute('readonly'));
+      });
+
+      // Subtle floating mode toggle pill
+      const modeBtn = document.createElement('button');
+      modeBtn.id = 'ahadModeBtn';
+      modeBtn.style.cssText = 'position:fixed;bottom:16px;left:20px;z-index:9999;font-family:Segoe UI,sans-serif;font-size:12px;font-weight:700;letter-spacing:0.6px;color:#fff;background:rgba(15,23,42,0.82);border:1px solid rgba(255,255,255,0.2);padding:7px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(8px);';
+      modeBtn.textContent = 'Auto Animation Active • Click Anywhere to Interact';
+      document.body.appendChild(modeBtn);
+
+      modeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        autoPlay = !autoPlay;
+        if (autoPlay) {
+          startTs = performance.now();
+          modeBtn.textContent = 'Auto Animation Active • Click Anywhere to Interact';
+        } else {
+          modeBtn.textContent = 'Interactive Mode • Click Here to Replay Animation';
+        }
+      });
+
+      // Pause auto-demo cleanly when user interacts directly with the widget
+      const stageEl = document.querySelector('.stage');
+      if (stageEl) {
+        stageEl.addEventListener('pointerdown', () => {
+          if (autoPlay) {
+            autoPlay = false;
+            modeBtn.textContent = 'Interactive Mode • Click Here to Replay Animation';
+          }
+        });
+      }
+
+      // Wire manual interactive controls across widgets
+      // 1) Tactile DAC Audio Console
+      const dacM = [0, 1, 2].map(i => document.getElementById('dacM' + i)).filter(Boolean);
+      const dacNames = ['BALANCED STUDIO', 'SPATIAL SOUNDSTAGE', 'SUB-BASS REFERENCE'];
+      dacM.forEach((btn, idx) => {
+        btn.style.cursor = 'pointer';
+        btn.addEventListener('click', () => {
+          dacM.forEach((b, k) => b.classList.toggle('active', k === idx));
+          const lbl = document.getElementById('dacPresetLbl');
+          if (lbl) lbl.textContent = dacNames[idx];
+        });
+      });
+      const dacRing = document.getElementById('dacRing');
+      if (dacRing) {
+        let dacDragging = false;
+        const setDacFromPointer = (ev) => {
+          const r = dacRing.getBoundingClientRect();
+          const ang = Math.atan2(ev.clientY - (r.top + r.height / 2), ev.clientX - (r.left + r.width / 2));
+          const norm = Math.min(1, Math.max(0, (ang + Math.PI) / (Math.PI * 2)));
+          const deg = Math.round(90 + norm * 220);
+          const db = Math.round(-24 + norm * 24);
+          dacRing.style.background = `conic-gradient(from 220deg, #ea580c 0deg, #ea580c ${deg}deg, #cfd6e3 ${deg}deg)`;
+          const dbEl = document.getElementById('dacDb');
+          if (dbEl) dbEl.textContent = (db >= 0 ? '+' : '') + db;
+        };
+        dacRing.style.cursor = 'grab';
+        dacRing.addEventListener('pointerdown', (ev) => { dacDragging = true; setDacFromPointer(ev); });
+        window.addEventListener('pointermove', (ev) => { if (dacDragging) setDacFromPointer(ev); });
+        window.addEventListener('pointerup', () => { dacDragging = false; });
+      }
+
+      // 2) macOS Control Center
+      ['mcWifi', 'mcBt', 'mcAir'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.style.cursor = 'pointer';
+          el.addEventListener('click', () => {
+            el.classList.toggle('on');
+            if (id === 'mcAir') {
+              const al = document.getElementById('airLbl');
+              if (al) al.textContent = el.classList.contains('on') ? 'Everyone (10m)' : 'Contacts Only';
+            }
+          });
+        }
+      });
+      const mcFocus = document.getElementById('mcFocus');
+      if (mcFocus) {
+        mcFocus.style.cursor = 'pointer';
+        mcFocus.addEventListener('click', () => {
+          mcFocus.classList.toggle('active');
+          const sq = document.getElementById('mcFocusSq');
+          if (sq) sq.classList.toggle('on');
+          const fl = document.getElementById('focusLbl');
+          if (fl) fl.textContent = mcFocus.classList.contains('active') ? 'Deep Work Active' : 'Tap to enable';
+        });
+      }
+      [['briFill', 'briPct'], ['volFill', 'volPct']].forEach(([fillId, pctId]) => {
+        const fill = document.getElementById(fillId);
+        const cap = fill && fill.parentElement;
+        if (cap && fill) {
+          cap.style.cursor = 'pointer';
+          cap.addEventListener('click', (ev) => {
+            const r = cap.getBoundingClientRect();
+            const pct = Math.min(100, Math.max(12, Math.round(((ev.clientX - r.left) / r.width) * 100)));
+            fill.style.width = pct + '%';
+            const pt = document.getElementById(pctId);
+            if (pt) pt.textContent = pct + '%';
+          });
+        }
+      });
+
+      // 3) Liquid Gooey Nav
+      const navLabels = ['Home Dashboard', 'Explore Templates', 'Create New Reel', 'Live Activity', '@AhadProCoder'];
+      const navXs = [52, 192, 329, 467, 606];
+      for (let i = 0; i < 5; i++) {
+        const navEl = document.getElementById('n' + i);
+        if (navEl) {
+          navEl.style.cursor = 'pointer';
+          navEl.addEventListener('click', () => {
+            const orb = document.getElementById('liqOrb');
+            if (orb) orb.style.left = navXs[i] + 'px';
+            const ttl = document.getElementById('activeTabTitle');
+            if (ttl) ttl.textContent = navLabels[i];
+            for (let k = 0; k < 5; k++) {
+              const other = document.getElementById('n' + k);
+              if (other) other.classList.toggle('active', k === i);
+            }
+          });
+        }
+      }
+
+      // 4) Dynamic Island toggle & Flip Card hover/click
+      const dynIsl = document.getElementById('dynIsland');
+      if (dynIsl) {
+        dynIsl.style.cursor = 'pointer';
+        dynIsl.addEventListener('click', () => dynIsl.classList.toggle('expanded'));
+      }
+      const holoCard = document.getElementById('holoCard');
+      const flipBtn = document.getElementById('flipBtn');
+      if (holoCard) {
+        let flipped = false;
+        const applyFlip = () => {
+          flipped = !flipped;
+          holoCard.style.transition = 'transform 0.6s cubic-bezier(0.34,1.56,0.64,1)';
+          holoCard.style.transform = flipped ? 'rotateY(180deg)' : 'rotateY(0deg)';
+        };
+        holoCard.addEventListener('click', applyFlip);
+        if (flipBtn) flipBtn.addEventListener('click', applyFlip);
+        holoCard.addEventListener('mousemove', (ev) => {
+          if (autoPlay) return;
+          const r = holoCard.getBoundingClientRect();
+          const nx = ((ev.clientX - r.left) / r.width - 0.5) * 28;
+          const ny = ((ev.clientY - r.top) / r.height - 0.5) * -24;
+          holoCard.style.transform = `rotateX(${ny}deg) rotateY(${(flipped ? 180 : 0) + nx}deg)`;
+        });
+      }
+
+      // 5) Rocket Deploy & Vault Slide & Lamp Cord & Biometric Sensor
+      const rBtn = document.getElementById('rBtn');
+      if (rBtn) {
+        rBtn.addEventListener('click', () => {
+          const ico = document.getElementById('rIco');
+          const txt = document.getElementById('rTxt');
+          if (txt) txt.textContent = 'LAUNCHING...';
+          if (ico) {
+            ico.style.transition = 'transform 0.7s ease';
+            ico.style.transform = 'translate(220px,-110px) rotate(25deg)';
+          }
+          setTimeout(() => {
+            rBtn.classList.add('done');
+            if (ico) { ico.style.transform = 'none'; ico.textContent = '✓'; }
+            if (txt) txt.textContent = 'DEPLOYED LIVE!';
+          }, 750);
+        });
+      }
+      const vThumb = document.getElementById('vThumb');
+      if (vThumb && vThumb.parentElement) {
+        let sliding = false;
+        const track = vThumb.parentElement;
+        vThumb.style.cursor = 'grab';
+        vThumb.addEventListener('pointerdown', () => { sliding = true; });
+        window.addEventListener('pointermove', (ev) => {
+          if (!sliding) return;
+          const r = track.getBoundingClientRect();
+          const maxTx = r.width - vThumb.offsetWidth - 14;
+          const tx = Math.min(maxTx, Math.max(0, ev.clientX - r.left - 34));
+          vThumb.style.left = (7 + tx) + 'px';
+          if (tx >= maxTx * 0.88) {
+            const st = document.getElementById('vStats'); if (st) st.classList.add('unlocked');
+            const bd = document.getElementById('vBadge'); if (bd) bd.classList.add('open');
+            const lb = document.getElementById('vSlideLbl'); if (lb) { lb.textContent = 'VAULT UNLOCKED ✓'; lb.style.color = '#059669'; }
+          }
+        });
+        window.addEventListener('pointerup', () => { sliding = false; });
+      }
+      const cordKnob = document.getElementById('cordKnob');
+      if (cordKnob && typeof toggleLamp === 'function') {
+        cordKnob.addEventListener('click', () => toggleLamp());
+      }
+      const sensorBay = document.querySelector('.sensor-bay');
+      if (sensorBay) {
+        let bioTimer = null, bioProg = 0;
+        sensorBay.style.cursor = 'pointer';
+        sensorBay.addEventListener('pointerdown', () => {
+          clearInterval(bioTimer);
+          const laser = document.getElementById('laserBar');
+          const arc = document.getElementById('progArc');
+          const pct = document.getElementById('scanPct');
+          const bf = document.getElementById('bioFill');
+          const st = document.getElementById('scanStatus');
+          if (laser) laser.style.opacity = '1';
+          bioTimer = setInterval(() => {
+            bioProg = Math.min(1, bioProg + 0.04);
+            if (arc) arc.setAttribute('stroke-dashoffset', String(591 * (1 - bioProg)));
+            if (bf) bf.style.width = Math.round(bioProg * 100) + '%';
+            if (pct) pct.textContent = Math.floor(bioProg * 100) + '%';
+            if (bioProg >= 1) {
+              clearInterval(bioTimer);
+              if (laser) laser.style.opacity = '0';
+              if (st) { st.textContent = 'IDENTITY VERIFIED ✓'; st.classList.add('ok'); }
+            }
+          }, 30);
+        });
+      }
+
+      // Main 60 FPS loop: drives exact reel animation when autoPlay=true, and continuous ambient EQ even when paused
+      function tick(now) {
+        const t = (now - startTs) / 1000.0;
+        if (autoPlay && typeof window.__demoDriver === 'function') {
+          window.__demoDriver(t % 12.6);
+        } else {
+          // Keep live ambient animations alive (EQ bars, wave bars) in manual mode
+          document.querySelectorAll('.eq-col').forEach((c, i) => {
+            c.style.height = Math.round(18 + Math.abs(Math.sin(t * 4.2 + i * 0.7)) * 44) + 'px';
+          });
+          document.querySelectorAll('.eq-bar').forEach((b, idx) => {
+            b.style.height = (6 + Math.abs(Math.sin(t * 6.5 + idx * 1.4)) * 16) + 'px';
+          });
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+    
+  </script>
+</body>
+</html>
